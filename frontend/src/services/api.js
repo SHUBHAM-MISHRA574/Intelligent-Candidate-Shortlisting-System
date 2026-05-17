@@ -12,6 +12,16 @@ export const getCandidates = async () => {
   return response.data;
 };
 
+export const updateCandidate = async (id, candidateData) => {
+  const response = await axios.put(`${API_URL}/candidates/${id}`, candidateData);
+  return response.data;
+};
+
+export const deleteCandidate = async (id) => {
+  const response = await axios.delete(`${API_URL}/candidates/${id}`);
+  return response.data;
+};
+
 export const matchCandidates = async (jobData) => {
   const response = await axios.post(`${API_URL}/match`, jobData);
   return response.data;

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getCandidates, matchCandidates, aiShortlist } from './services/api';
+import { getCandidates, matchCandidates, aiShortlist, deleteCandidate } from './services/api';
 import CandidateForm from './components/CandidateForm';
 import JobRequirementForm from './components/JobRequirementForm';
 import CandidateList from './components/CandidateList';
@@ -11,6 +11,7 @@ function App() {
   const [activeTab, setActiveTab] = useState('candidates'); // 'candidates', 'shortlist'
   const [candidates, setCandidates] = useState([]);
   const [loadingCandidates, setLoadingCandidates] = useState(true);
+  const [editingCandidate, setEditingCandidate] = useState(null);
   
   // Shortlist State
   const [matchedCandidates, setMatchedCandidates] = useState(null);
@@ -33,6 +34,29 @@ function App() {
   useEffect(() => {
     fetchCandidates();
   }, []);
+
+  const handleDeleteCandidate = async (id) => {
+    try {
+      await deleteCandidate(id);
+      fetchCandidates();
+      if (editingCandidate && editingCandidate._id === id) {
+        setEditingCandidate(null);
+      }
+    } catch (error) {
+      console.error('Failed to delete candidate:', error);
+      alert('Failed to delete candidate');
+    }
+  };
+
+  const handleEditCandidate = (candidate) => {
+    setEditingCandidate(candidate);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleCandidateAddedOrUpdated = () => {
+    fetchCandidates();
+    setEditingCandidate(null);
+  };
 
   const handleMatch = async (jobRequirements) => {
     setMatchingLoading(true);
@@ -102,11 +126,20 @@ function App() {
         {activeTab === 'candidates' && (
           <div className="grid-2">
             <div>
-              <CandidateForm onCandidateAdded={fetchCandidates} />
+              <CandidateForm 
+                onCandidateAdded={handleCandidateAddedOrUpdated} 
+                initialData={editingCandidate} 
+                onCancelEdit={() => setEditingCandidate(null)}
+              />
             </div>
             <div>
               <h2 style={{ marginBottom: '1.5rem', fontFamily: 'Outfit' }}>Candidate Database</h2>
-              <CandidateList candidates={candidates} loading={loadingCandidates} />
+              <CandidateList 
+                candidates={candidates} 
+                loading={loadingCandidates} 
+                onEdit={handleEditCandidate}
+                onDelete={handleDeleteCandidate}
+              />
             </div>
           </div>
         )}

@@ -1,7 +1,7 @@
 import React from 'react';
-import { Users, Briefcase, Star } from 'lucide-react';
+import { Users, Briefcase, Star, Edit2, Trash2 } from 'lucide-react';
 
-const CandidateList = ({ candidates, loading }) => {
+const CandidateList = ({ candidates, loading, onEdit, onDelete }) => {
   if (loading) {
     return <div className="text-center" style={{ padding: '3rem' }}>Loading candidates...</div>;
   }
@@ -19,17 +19,27 @@ const CandidateList = ({ candidates, loading }) => {
   return (
     <div className="grid-2 animate-fade-in">
       {candidates.map((candidate) => (
-        <div key={candidate._id} className="glass-panel" style={{ padding: '1.5rem' }}>
-          <div className="d-flex justify-between align-center mb-4">
+        <div key={candidate._id} className="glass-panel" style={{ padding: '1.5rem', position: 'relative' }}>
+
+          <div style={{ position: 'absolute', top: '1rem', right: '1rem', display: 'flex', gap: '0.5rem' }}>
+            <button onClick={() => onEdit(candidate)} style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)' }} title="Edit">
+              <Edit2 size={16} />
+            </button>
+            <button onClick={() => { if (window.confirm('Are you sure you want to delete this candidate?')) onDelete(candidate._id) }} style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--danger-color)' }} title="Delete">
+              <Trash2 size={16} />
+            </button>
+          </div>
+
+          <div className="d-flex align-center mb-4 gap-4">
+            <div style={{ background: 'rgba(139, 92, 246, 0.1)', padding: '0.5rem', borderRadius: '50%' }}>
+              <UserAvatar name={candidate.name} />
+            </div>
             <div>
               <h3 style={{ fontSize: '1.25rem', marginBottom: '0.25rem' }}>{candidate.name}</h3>
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>{candidate.email}</p>
             </div>
-            <div style={{ background: 'rgba(139, 92, 246, 0.1)', padding: '0.5rem', borderRadius: '50%' }}>
-              <UserAvatar name={candidate.name} />
-            </div>
           </div>
-          
+
           <div className="mb-4 d-flex align-center gap-2" style={{ color: 'var(--text-secondary)', fontSize: '0.95rem' }}>
             <Briefcase size={18} color="var(--accent-color)" />
             {candidate.experience} years of experience
@@ -54,11 +64,11 @@ const CandidateList = ({ candidates, loading }) => {
 const UserAvatar = ({ name }) => {
   const initials = name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
   return (
-    <div style={{ 
-      width: '40px', 
-      height: '40px', 
-      display: 'flex', 
-      alignItems: 'center', 
+    <div style={{
+      width: '40px',
+      height: '40px',
+      display: 'flex',
+      alignItems: 'center',
       justifyContent: 'center',
       background: 'var(--accent-gradient)',
       color: 'white',

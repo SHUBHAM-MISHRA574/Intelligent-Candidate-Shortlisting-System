@@ -24,6 +24,37 @@ router.get('/candidates', async (req, res) => {
   }
 });
 
+// 2a. Update Candidate (PUT)
+router.put('/candidates/:id', async (req, res) => {
+  try {
+    const { name, email, skills, experience } = req.body;
+    const updatedCandidate = await Candidate.findByIdAndUpdate(
+      req.params.id,
+      { name, email, skills, experience },
+      { new: true } // returns the updated document
+    );
+    if (!updatedCandidate) {
+      return res.status(404).json({ error: 'Candidate not found' });
+    }
+    res.json(updatedCandidate);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to update candidate' });
+  }
+});
+
+// 2b. Delete Candidate (DELETE)
+router.delete('/candidates/:id', async (req, res) => {
+  try {
+    const deletedCandidate = await Candidate.findByIdAndDelete(req.params.id);
+    if (!deletedCandidate) {
+      return res.status(404).json({ error: 'Candidate not found' });
+    }
+    res.json({ message: 'Candidate deleted successfully' });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to delete candidate' });
+  }
+});
+
 // 3. Shortlist Candidates (Basic Logic)
 router.post('/match', async (req, res) => {
   try {

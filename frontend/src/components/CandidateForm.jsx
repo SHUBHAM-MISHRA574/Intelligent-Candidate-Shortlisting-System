@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
-import { addCandidate } from '../services/api';
-import { UserPlus, CheckCircle, AlertCircle } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { addCandidate, updateCandidate } from '../services/api';
+import { UserPlus, CheckCircle, AlertCircle, Save, X } from 'lucide-react';
 
-const CandidateForm = ({ onCandidateAdded }) => {
+const CandidateForm = ({ onCandidateAdded, initialData, onCancelEdit }) => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -11,6 +11,21 @@ const CandidateForm = ({ onCandidateAdded }) => {
   });
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState({ type: '', message: '' });
+
+  // Populate form if initialData changes (Edit Mode)
+  useEffect(() => {
+    if (initialData) {
+      setFormData({
+        name: initialData.name,
+        email: initialData.email,
+        skills: initialData.skills.join(', '),
+        experience: initialData.experience
+      });
+      setStatus({ type: '', message: '' });
+    } else {
+      setFormData({ name: '', email: '', skills: '', experience: '' });
+    }
+  }, [initialData]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -23,7 +38,7 @@ const CandidateForm = ({ onCandidateAdded }) => {
 
     try {
       const skillsArray = formData.skills.split(',').map(s => s.trim()).filter(s => s !== '');
-      
+
       const payload = {
         name: formData.name,
         email: formData.email,
@@ -31,22 +46,33 @@ const CandidateForm = ({ onCandidateAdded }) => {
         experience: Number(formData.experience)
       };
 
-      await addCandidate(payload);
-      setStatus({ type: 'success', message: 'Candidate added successfully!' });
-      setFormData({ name: '', email: '', skills: '', experience: '' });
+      if (initialData) {
+        await updateCandidate(initialData._id, payload);
+        setStatus({ type: 'success', message: 'Candidate updated successfully!' });
+      } else {
+        await addCandidate(payload);
+        setStatus({ type: 'success', message: 'Candidate added successfully!' });
+        setFormData({ name: '', email: '', skills: '', experience: '' });
+      }
+
       if (onCandidateAdded) onCandidateAdded();
     } catch (error) {
-      setStatus({ type: 'error', message: 'Failed to add candidate. Please try again.' });
+      setStatus({ type: 'error', message: initialData ? 'Failed to update candidate.' : 'Failed to add candidate. Please try again.' });
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="glass-panel animate-fade-in">
+    <div className="glass-panel animate-fade-in" style={{ position: 'relative' }}>
+      {initialData && (
+        <button onClick={onCancelEdit} style={{ position: 'absolute', top: '1.5rem', right: '1.5rem', background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)' }} title="Cancel Edit">
+          <X size={20} />
+        </button>
+      )}
       <h2 style={{ marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-        <UserPlus size={24} color="var(--accent-color)" />
-        Add New Candidate
+        {initialData ? <Save size={24} color="var(--warning-color)" /> : <UserPlus size={24} color="var(--accent-color)" />}
+        {initialData ? 'Edit Candidate' : 'Add New Candidate'}
       </h2>
 
       {status.message && (
